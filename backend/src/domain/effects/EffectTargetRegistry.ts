@@ -1,4 +1,4 @@
-import { EffectTarget } from "../entities/Effect";
+import { EffectTarget } from "../../types";
 import { EffectTargetResolver } from "./targets/EffectTargetResolver";
 import { CurrentPlayerResolver } from "./targets/CurrentPlayerResolver";
 import { AllPlayersResolver } from "./targets/AllPlayersResolver";

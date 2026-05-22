@@ -1,14 +1,5 @@
-export type EffectOperation =
-  | "SET"
-  | "INCREASE"
-  | "DECREASE"
-  | "MULTIPLY"
-  | "DIVIDE";
-
-export type EffectTarget =
-  | "CURRENT_PLAYER"
-  | "ALL_PLAYERS"
-  | "OTHER_PLAYERS";
+import { EffectOperation } from "../../types/effect.types";
+import { EffectTarget } from "../../types/effect.types";
 
 export class Effect {
   constructor(
