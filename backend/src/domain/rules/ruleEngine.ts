@@ -19,13 +19,23 @@ export class RuleEngine {
     );
 
     for (const rule of applicableRules) {
-      for (const effect of rule.effects) {
-        this.effectExecutor.execute(effect, {
-          ...context,
-          currentPlayerName: event.currentPlayerName,
-          currentHouseName: event.currentHouseName,
-        });
-      }
+      this.executeRule(rule, event, context);
+    }
+  }
+
+  private executeRule(
+    rule: GameRule,
+    event: GameEvent,
+    context: EffectContext
+  ): void {
+    const updatedContext: EffectContext = {
+      ...context,
+      currentPlayerName: event.currentPlayerName,
+      currentHouseName: event.currentHouseName,
+    };
+
+    for (const effect of rule.effects) {
+      this.effectExecutor.execute(effect, updatedContext);
     }
   }
 }

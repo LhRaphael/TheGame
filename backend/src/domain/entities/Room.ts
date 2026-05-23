@@ -32,19 +32,13 @@ export class Room {
     this.players.push(player);
   }
 
-  private shufflePlayers(): string[] {
-    return [...this.players]
-        .map(player => player.name)
-        .sort(() => Math.random() - 0.5);
-  }
-
   startGame(): void {
     if (this.status !== "WAITING") {
-        throw new Error("A sala já foi iniciada.");
+      throw new Error("A sala já foi iniciada.");
     }
 
     if (this.players.length < 2) {
-        throw new Error("A sala precisa de pelo menos 2 jogadores.");
+      throw new Error("A sala precisa de pelo menos 2 jogadores.");
     }
 
     this.turnOrder = this.shufflePlayers();
@@ -64,6 +58,8 @@ export class Room {
       throw new Error("Já existe uma casa com esse nome.");
     }
 
+    this.validateHouseConnections(house.connectedHouseNames);
+
     this.houses.push(house);
   }
 
@@ -71,23 +67,82 @@ export class Room {
     this.ensureGameInProgress();
     this.ensureCurrentTurn(actorPlayerName);
 
-    const houseExists = this.houses.some(
-      h => h.name === houseName
-    );
-
-    if (!houseExists) {
-      throw new Error("Casa não encontrada.");
-    }
+    this.findHouseOrThrow(houseName);
 
     this.houses = this.houses.filter(
       h => h.name !== houseName
     );
 
     for (const house of this.houses) {
-      house.connectedHouseNames = house.connectedHouseNames.filter(
-        name => name !== houseName
-      );
+      house.disconnectFrom(houseName);
     }
+  }
+
+  updateHouseDescription(
+    houseName: string,
+    description: string,
+    actorPlayerName: string
+  ): void {
+    this.ensureGameInProgress();
+    this.ensureCurrentTurn(actorPlayerName);
+
+    const house = this.findHouseOrThrow(houseName);
+
+    house.updateDescription(description);
+  }
+
+  connectHouseToHouse(
+    sourceHouseName: string,
+    targetHouseName: string,
+    actorPlayerName: string
+  ): void {
+    this.ensureGameInProgress();
+    this.ensureCurrentTurn(actorPlayerName);
+
+    const sourceHouse = this.findHouseOrThrow(sourceHouseName);
+    this.findHouseOrThrow(targetHouseName);
+
+    sourceHouse.connectTo(targetHouseName);
+  }
+
+  disconnectHouseFromHouse(
+    sourceHouseName: string,
+    targetHouseName: string,
+    actorPlayerName: string
+  ): void {
+    this.ensureGameInProgress();
+    this.ensureCurrentTurn(actorPlayerName);
+
+    const sourceHouse = this.findHouseOrThrow(sourceHouseName);
+    this.findHouseOrThrow(targetHouseName);
+
+    sourceHouse.disconnectFrom(targetHouseName);
+  }
+
+  addRuleToHouse(
+    houseName: string,
+    rule: GameRule,
+    actorPlayerName: string
+  ): void {
+    this.ensureGameInProgress();
+    this.ensureCurrentTurn(actorPlayerName);
+
+    const house = this.findHouseOrThrow(houseName);
+
+    house.addRule(rule);
+  }
+
+  removeRuleFromHouse(
+    houseName: string,
+    ruleName: string,
+    actorPlayerName: string
+  ): void {
+    this.ensureGameInProgress();
+    this.ensureCurrentTurn(actorPlayerName);
+
+    const house = this.findHouseOrThrow(houseName);
+
+    house.removeRule(ruleName);
   }
 
   addGlobalRule(rule: GameRule, actorPlayerName: string): void {
@@ -99,7 +154,7 @@ export class Room {
     );
 
     if (alreadyExists) {
-      throw new Error("Já existe uma regra com esse nome.");
+      throw new Error("Já existe uma regra global com esse nome.");
     }
 
     this.globalRules.push(rule);
@@ -110,28 +165,48 @@ export class Room {
     this.ensureCurrentTurn(actorPlayerName);
 
     this.globalRules = this.globalRules.filter(
-      r => r.name !== ruleName
+      rule => rule.name !== ruleName
     );
   }
 
   nextTurn(): void {
+    this.ensureGameInProgress();
+
     if (!this.currentTurnPlayerName) {
-        throw new Error("Nenhum turno atual definido.");
+      throw new Error("Nenhum turno atual definido.");
     }
 
     const currentIndex = this.turnOrder.indexOf(this.currentTurnPlayerName);
 
     if (currentIndex === -1) {
-        throw new Error("Jogador atual não está na ordem de turnos.");
+      throw new Error("Jogador atual não está na ordem de turnos.");
     }
 
     const nextIndex = (currentIndex + 1) % this.turnOrder.length;
 
     if (nextIndex === 0) {
-        this.round += 1;
+      this.round += 1;
     }
 
     this.currentTurnPlayerName = this.turnOrder[nextIndex];
+  }
+
+  private findHouseOrThrow(houseName: string): House {
+    const house = this.houses.find(
+      h => h.name === houseName
+    );
+
+    if (!house) {
+      throw new Error(`Casa não encontrada: ${houseName}`);
+    }
+
+    return house;
+  }
+
+  private validateHouseConnections(houseNames: string[]): void {
+    for (const houseName of houseNames) {
+      this.findHouseOrThrow(houseName);
+    }
   }
 
   private ensureCurrentTurn(playerName: string): void {
@@ -144,5 +219,11 @@ export class Room {
     if (this.status !== "IN_PROGRESS") {
       throw new Error("A partida não está em andamento.");
     }
+  }
+
+  private shufflePlayers(): string[] {
+    return [...this.players]
+      .map(player => player.name)
+      .sort(() => Math.random() - 0.5);
   }
 }
