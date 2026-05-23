@@ -6,6 +6,7 @@ import { ActorExistsValidator } from "./validators/ActorExistsValidator";
 import { ActorTurnValidator } from "./validators/ActorTurnValidator";
 import { HouseExistsValidator } from "./validators/HouseExistsValidator";
 import { HouseDoesNotExistValidator } from "./validators/HouseDoesNotExistValidator";
+import { GlobalRuleExistsValidator } from "./validators/GlobalRuleValidators";
 
 export class MaestroCommandValidator {
   private readonly pipeline: MaestroValidationPipeline;
@@ -16,6 +17,7 @@ export class MaestroCommandValidator {
       new ActorTurnValidator(),
       new HouseExistsValidator(),
       new HouseDoesNotExistValidator(),
+      new GlobalRuleExistsValidator()
     ]);
   }
 
