@@ -1,4 +1,4 @@
-export type PlayerStatus = "ACTIVE" | "ELIMINATED";
+import { PlayerStatus } from "../../types";
 
 export class Player {
   constructor(
