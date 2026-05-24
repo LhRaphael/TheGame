@@ -1,6 +1,6 @@
 import { Room } from "../../entities/Room";
 import { MaestroCommand } from "../../../types";
-import { MaestroValidator } from "./MaestroValidator";
+import { MaestroValidator } from "../../../interfaces/maestro/MaestroValidator";
 
 export class ActorTurnValidator implements MaestroValidator {
   validate(command: MaestroCommand, room: Room): void {

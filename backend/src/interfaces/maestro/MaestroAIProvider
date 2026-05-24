@@ -1,0 +1,8 @@
+import { MaestroCommand } from "../../types";
+
+export interface MaestroAIProvider {
+  interpret(
+    input: string,
+    actorPlayerName: string
+  ): Promise<MaestroCommand>;
+}
