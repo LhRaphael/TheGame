@@ -7,7 +7,10 @@ export type RuleTrigger =
   | "PLAYER_MOVED"
   | "PLAYER_ENTERED_HOUSE"
   | "TURN_STARTED"
-  | "TURN_ENDED";
+  | "TURN_ENDED"
+  | "PLAYER_ELIMINATED"
+  | "PLAYER_DELETED_RULE"
+  | "PLAYER_DELETED_HOUSE";
 
 export type RuleCondition = {
   attribute: string;

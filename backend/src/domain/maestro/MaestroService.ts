@@ -1,6 +1,6 @@
 import { Room } from "../entities/Room";
 
-import { MaestroAIProvider } from "../../infrastructure/ai/MaestroAIProvider";
+import { MaestroAIProvider } from "../../interfaces/maestro/MaestroAIProvider";
 
 import { MaestroCommandValidator } from "./MaestroCommandValidator";
 import { MaestroCommandHandler } from "./MaestroCommandHandler";
